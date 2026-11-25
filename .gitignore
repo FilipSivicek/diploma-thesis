@@ -18,3 +18,5 @@ plantri
 *.log
 *.mpx
 bakalarka_text/
+*.pc
+*.am

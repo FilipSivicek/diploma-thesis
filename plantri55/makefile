@@ -189,6 +189,15 @@ plantri_${EGF}: plantri.c ./${MY_WORK}/${EGF}.c
 	${CC} -o ./bin/${EGF} ${CFLAGS} '-DPLUGIN="./${MY_WORK}/${EGF}.c"' plantri.c ${LDFLAGS} -ggdb3
 
 
+two_hamiltons: two_hamiltons.cpp
+	g++ -O3 -o ./bin/two_hamiltons two_hamiltons.cpp
+
+planar_code_converter: planar_code_converter.cpp
+	g++ -O3 -o ./bin/$@ $@.cpp
+
+planar_code_converter_deb: planar_code_converter.cpp
+	g++ -O3 -DDEBUG -o ./bin/$@ planar_code_converter.cpp
+
 fullgen: fullgen.c
 	${CC} -o fullgen ${CFLAGS} fullgen.c ${LDFLAGS}
 
