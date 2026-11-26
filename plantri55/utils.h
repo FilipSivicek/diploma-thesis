@@ -75,100 +75,12 @@ std::vector<int> common_neighbours(int v1, int v2, std::vector<std::vector<int>>
     return ans;
 }
 
-// v1 and v2 define an edge
-// dir - +1 or -1 for clockwise or counter clockwise cycle.
-std::vector<std::vector<int>> FACE(int v1, int v2, int dir, std::vector<std::vector<int>> &adj_list){
-    std::vector<vector<int>> ans;
-    ans.push_back({v1, v2});
-    int prev_v = v1;
-    int curr_v = v2;
-    while (curr_v != v1){
-        int index = 0;
-        while (adj_list[curr_v][index] != prev_v){
-            index++;
-        }
-        int sz = adj_list[curr_v].size();
-        int new_v = adj_list[curr_v][(sz + index + dir) % sz];
-        prev_v = curr_v;
-        curr_v = new_v;
-        ans.push_back({prev_v, curr_v});
-    }
-    return ans;
-}
-
 string to_key(int v1, int v2){
     return to_string(v1) + ":" + to_string(v2);
 }
 
 string to_key(std::vector<int> edge){
     return to_string(edge[0]) + ":" + to_string(edge[1]);    
-}
-
-std::vector<std::vector<int>> DUAL(std::vector<std::vector<int>> &adj_list){
-    std::unordered_set<string> solved;
-    std::unordered_map<string, int> edge_to_vert;
-    std::vector<vector<vector<int>>> dual_edges;
-    int n = adj_list.size();
-    int curr_v = 0;
-    for (int i = 0; i < n; i++){
-        for (auto v2: adj_list[i]){
-            string key = to_key(i, v2);
-            if (!solved.contains(key)){
-                auto fc = FACE(i, v2, 1, adj_list);
-                dual_edges.push_back(fc);
-                for (auto edge: fc){
-                    string key = to_key(edge);
-                    edge_to_vert[key] = curr_v;
-                    solved.insert(key);
-                }
-                curr_v++;
-            }
-        }
-    }
-
-    std::vector<vector<int>> res(curr_v);
-    for (int i = 0; i < curr_v; i++){
-        for (auto edge: dual_edges[i]){
-            string key = to_key(edge[1], edge[0]);
-            res[i].push_back(edge_to_vert[key]);
-        }
-    }
-    return res;
-}
-
-int DEG(int v, std::vector<vector<int>> &adj_list){
-    return adj_list[v].size();
-}
-
-int NEXT(int v, int neigh, std::vector<vector<int>> &adj_list){
-    return adj_list[v][(neigh + 1) % DEG(v, adj_list)];
-}
-
-int PREV(int v, int neigh, std::vector<vector<int>> &adj_list){
-    return adj_list[v][(neigh - 1 + DEG(v, adj_list)) % DEG(v, adj_list)];
-}
-
-int INV(int v, int neigh, std::vector<vector<int>> &adj_list){
-    int v2 = adj_list[v][neigh];
-    for (int i = 0; i < DEG(v2, adj_list); i++){
-        if (adj_list[v2][i] == v){
-            return i;
-        }
-    }
-    return -1;
-}
-
-string to_plantri_code(std::vector<vector<int>> &adj_list){
-    string res = to_string(adj_list.size()) + " ";
-    for (int i = 0; i < adj_list.size(); i++){
-        for (auto vert: adj_list[i]){
-            res += 'a' + vert;
-        }
-        if (i != adj_list.size() - 1){
-            res += ',';
-        }
-    }
-    return res;
 }
 
 class AdjList{
