@@ -1,7 +1,10 @@
 #include <iostream>
+#include <locale>
 #include <fstream>
 #include <vector>
 #include <map>
+#include <string>
+
 using namespace std;
 
 #include "utils.h"
@@ -46,6 +49,7 @@ std::ostream& operator<<(std::ostream& os, const std::map<K, V>& m)
 int main(int argc, char *argv[]){
     std::vector<unsigned char> data((std::istreambuf_iterator<char>(std::cin)),
                                  std::istreambuf_iterator<char>());
+    
     int index = 15;
     while (index < data.size()){
         int v = (int)data[index]; // number of vertices
@@ -65,33 +69,18 @@ int main(int argc, char *argv[]){
             }
         }
 
-        bool has_four = false;
-        bool has_four_neigh = false;
-        for (int i = 0; i < v; i++){
-            for (int j = 0; j < adj_list[i].size(); j++){
-                int f1_size = face(i, adj_list[i][j], -1, adj_list).size();
-                int f2_size = face(i, adj_list[i][j], 1, adj_list).size();
-                if (f1_size == 4 || f2_size == 4){
-                    #ifdef DEBUG
-                    cout << i << " " << adj_list[i][j] << " face of size four\n";
-                    #endif
-                    has_four = true;
-                }
-                if (f1_size == 4 && f2_size == 4){
-                    #ifdef DEBUG
-                    cout << i << " " << adj_list[i][j] << " two faces of size four\n";
-                    #endif
-                    has_four_neigh = true;
-                }
-            }
-        }
+        AdjList list = AdjList(adj_list);
+        bool has_four = list.contains_4();
+        bool has_four_neigh = list.contains_ladder();
+        bool has_b = list.contains_b();
         #ifndef DEBUG
-        if (has_four && !has_four_neigh){
+        if (has_four && !has_four_neigh && !has_b){
         #endif
-            for (auto row: adj_matrix){
-                cout << row << "\n";
-            }
-            cout << "\n\n";
+            //for (auto row: adj_matrix){
+            //    cout << row << "\n";
+            //}
+            cout << list.to_plantri_code() << "\n";
+            //cout << "\n\n";
         #ifndef DEBUG
         }
         #endif
