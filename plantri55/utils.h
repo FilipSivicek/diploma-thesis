@@ -199,11 +199,40 @@ class AdjList{
         return false;
     }
 
+    // forbidden face is given as list of edges
     bool contains_b(std::vector<vector<int>> forbidden_face){
         std::unordered_set<int> forb;
         for (auto edge: forbidden_face){
             forb.insert(edge[0]);
             forb.insert(edge[1]);
+        }
+
+        for (int i = 0; i < n; i++){
+            if (!forb.contains(i)){
+                for (int j = 0; j < list[i].size(); j++){
+                    int f1_size = face(i, list[i][j], -1).size();
+                    int f2_size = face(i, list[i][j], 1).size();
+                    if (f1_size == 5 && f2_size == 5){
+                        int f3_size = face(i, list[i][(j + 1) % list[i].size()], -1).size();
+                        if (f3_size == 4){
+                            int inv_ind = inv(i, j);
+                            int f4_size = face(list[i][j], list[list[i][j]][(inv_ind + 1) % list[j].size()], -1).size();
+                            if (f4_size == 4){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    bool contains_b(std::vector<int> forbidden_face){
+        std::unordered_set<int> forb;
+        for (auto v: forbidden_face){
+            forb.insert(v);
         }
 
         for (int i = 0; i < n; i++){

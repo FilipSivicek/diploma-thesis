@@ -188,6 +188,8 @@ EGF=extends_for_gadgets_finder
 plantri_${EGF}: plantri.c ./${MY_WORK}/${EGF}.c
 	${CC} -o ./bin/${EGF} ${CFLAGS} '-DPLUGIN="./${MY_WORK}/${EGF}.c"' plantri.c ${LDFLAGS} -ggdb3
 
+to_adj_matrix: to_adj_matrix.cpp
+	g++ -O3 -o ./bin/$@ $@.cpp
 
 two_hamiltons: two_hamiltons.cpp
 	g++ -O3 -o ./bin/two_hamiltons two_hamiltons.cpp

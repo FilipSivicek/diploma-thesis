@@ -184,6 +184,7 @@ int main(int argc, char *argv[]){
         squares.clear();
         // find all squares
         vector<int> square_count(num, 0);
+        AdjList list = AdjList(adj_list);
         for (int vert = 0; vert < num; vert++){
             vector<int> common_neigh = common_neighbours(adj_list[vert][0], adj_list[vert][1], adj_list, matrix);
             if (common_neigh.size() == 2){
@@ -259,10 +260,12 @@ int main(int argc, char *argv[]){
 
         else {
             for (auto sqr: squares){
-                // not solving the same problem twice -> canonical codes
-                canon_code = vec_to_str(calc_canon_code(sqr, num, 3 * num, adj_list));
-                if (!sols.contains(canon_code)){
-                    sols[canon_code] = solve_square(sqr, adj_list);
+                if (!list.contains_b(sqr)){
+                    // not solving the same problem twice -> canonical codes
+                    canon_code = vec_to_str(calc_canon_code(sqr, num, 3 * num, adj_list));
+                    if (!sols.contains(canon_code)){
+                        sols[canon_code] = solve_square(sqr, adj_list);
+                    }
                 }
             }
         }
