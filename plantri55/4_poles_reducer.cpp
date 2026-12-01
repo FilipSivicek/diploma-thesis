@@ -155,6 +155,7 @@ int main(int argc, char *argv[]){
     ifstream f(argv[1]);
 
     map<string, vector<string>> sols;
+    unordered_set<string> canon_codes;
 
     vector<vector<int>> squares;
     vector<int> neigh_8;
@@ -237,9 +238,11 @@ int main(int argc, char *argv[]){
                             if (other != v){
                                 // not solving the same problem twice -> canonical codes
                                 cn = common_neighbours(v, other, adj_list, matrix);
-                                canon_code = vec_to_str(calc_canon_code({other, cn[0], v, cn[1]}, num, 3 * num, adj_list));
-                                if (!sols.contains(canon_code)){
-                                    sols[canon_code] = solve_square({other, cn[0], v, cn[1]}, adj_list);
+                                auto calc_cc = calc_canon_code({other, cn[0], v, cn[1]}, num, 3 * num, adj_list);
+                                canon_code = vec_to_str(calc_cc.first);
+                                if (!canon_codes.contains(canon_code)){
+                                    canon_codes.insert(canon_code);
+                                    sols[canon_code + "|" + calc_cc.second] = solve_square({other, cn[0], v, cn[1]}, adj_list);
                                 }
                             }
                         }
@@ -249,9 +252,12 @@ int main(int argc, char *argv[]){
                     if (neigh_8.size() >= 2){
                         // not solving the same problem twice -> canonical codes
                         cn = common_neighbours(neigh_8[0], neigh_8[1], adj_list, matrix);
-                        canon_code = vec_to_str(calc_canon_code({neigh_8[0], cn[0], neigh_8[1], cn[1]}, num, 3 * num, adj_list));
-                        if (!sols.contains(canon_code)){
-                            sols[canon_code] = solve_square({neigh_8[0], cn[0], neigh_8[1], cn[1]}, adj_list);
+                        auto calc_cc = calc_canon_code({neigh_8[0], cn[0], neigh_8[1], cn[1]}, num, 3 * num, adj_list);
+                        //canon_code = vec_to_str(calc_canon_code({neigh_8[0], cn[0], neigh_8[1], cn[1]}, num, 3 * num, adj_list));
+                        canon_code = vec_to_str(calc_cc.first);
+                        if (!canon_codes.contains(canon_code)){
+                            canon_codes.insert(canon_code);
+                            sols[canon_code + "|" + calc_cc.second] = solve_square({neigh_8[0], cn[0], neigh_8[1], cn[1]}, adj_list);
                         }
                     }
                 }
@@ -262,9 +268,12 @@ int main(int argc, char *argv[]){
             for (auto sqr: squares){
                 if (!list.contains_b(sqr)){
                     // not solving the same problem twice -> canonical codes
-                    canon_code = vec_to_str(calc_canon_code(sqr, num, 3 * num, adj_list));
-                    if (!sols.contains(canon_code)){
-                        sols[canon_code] = solve_square(sqr, adj_list);
+                    auto calc_cc = calc_canon_code(sqr, num, 3 * num, adj_list);
+                    //canon_code = vec_to_str(calc_canon_code(sqr, num, 3 * num, adj_list));
+                    canon_code = vec_to_str(calc_cc.first);
+                    if (!canon_codes.contains(canon_code)){
+                        canon_codes.insert(canon_code);
+                        sols[canon_code + "|" + calc_cc.second] = solve_square(sqr, adj_list);
                     }
                 }
             }

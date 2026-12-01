@@ -188,20 +188,23 @@ EGF=extends_for_gadgets_finder
 plantri_${EGF}: plantri.c ./${MY_WORK}/${EGF}.c
 	${CC} -o ./bin/${EGF} ${CFLAGS} '-DPLUGIN="./${MY_WORK}/${EGF}.c"' plantri.c ${LDFLAGS} -ggdb3
 
-possible_five_poles: ./${MY_WORK}/possible_five_poles.c
+possible_4_poles: ./${MY_WORK}/possible_4_poles.c
+	${CC} -o ./bin/$@ ${CFLAGS} '-DPLUGIN="./${MY_WORK}/$@.c"' plantri.c ${LDFLAGS}
+
+possible_5_poles: ./${MY_WORK}/possible_5_poles.c
 	${CC} -o ./bin/$@ ${CFLAGS} '-DPLUGIN="./${MY_WORK}/$@.c"' plantri.c ${LDFLAGS}
 
 to_adj_matrix: to_adj_matrix.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
 
-four_poles_reducer: four_poles_reducer.cpp
-	g++ -O3 -o ./bin/four_poles_reducer four_poles_reducer.cpp
+4_poles_reducer: 4_poles_reducer.cpp
+	g++ -O3 -o ./bin/$@ $@.cpp
 
-five_poles_reducer: five_poles_reducer.cpp
-	g++ -O3 -o ./bin/five_poles_reducer five_poles_reducer.cpp
+5_poles_reducer: 5_poles_reducer.cpp
+	g++ -O3 -o ./bin/$@ $@.cpp
 
-five_poles_reducer_deb: five_poles_reducer.cpp
-	g++ -O3 -DDEBUG -o ./bin/$@ five_poles_reducer.cpp
+5_poles_reducer_deb: 5_poles_reducer.cpp
+	g++ -O3 -DDEBUG -o ./bin/$@ 5_poles_reducer.cpp
 
 planar_code_converter: planar_code_converter.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
