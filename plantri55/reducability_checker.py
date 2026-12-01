@@ -1,5 +1,7 @@
 import json
 
+pole_size = int(input())
+
 def can_to_mat(cc: str):
     canon_code = list(map(int,cc.split(',')))
     canon_code = canon_code[1:]
@@ -8,7 +10,7 @@ def can_to_mat(cc: str):
         if i == 0:
             nv += 1
 
-    adj_matrix = []
+    adj_matrix: list[list[int]] = []
     for i in range(nv):
         adj_matrix.append([])
         for j in range(nv):
@@ -47,8 +49,11 @@ def is_covering(needs:list[list[str]], pos: list[list[str]]) -> bool:
     for i in range(4):
         mapping[str(i)] = i
 
-    for _ in range(2):
-        for _ in range(4):
+    #both flips
+    for flip in range(2):
+        #enumerating all mappings
+        for shift in range(4):
+            #shifting mappins
             for i in range(4):
                 mapping[str(i)] = (mapping[str(i)] + 1) % 4
 
@@ -90,6 +95,8 @@ for i in range(len(possible_n)):
                 for rdc in reduc: 
                     needs_to_cover = reduc[rdc]
                     if is_covering(needs_to_cover, available):
+                        printable_graph = graph.split("|")[0]
+                        printable_rdc = rdc.split("|")[0]
                         adj_matrix1 = can_to_mat(graph[1:-1])
                         adj_matrix2 = can_to_mat(rdc[1:-1])
                         

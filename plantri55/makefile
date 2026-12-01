@@ -188,11 +188,20 @@ EGF=extends_for_gadgets_finder
 plantri_${EGF}: plantri.c ./${MY_WORK}/${EGF}.c
 	${CC} -o ./bin/${EGF} ${CFLAGS} '-DPLUGIN="./${MY_WORK}/${EGF}.c"' plantri.c ${LDFLAGS} -ggdb3
 
+possible_five_poles: ./${MY_WORK}/possible_five_poles.c
+	${CC} -o ./bin/$@ ${CFLAGS} '-DPLUGIN="./${MY_WORK}/$@.c"' plantri.c ${LDFLAGS}
+
 to_adj_matrix: to_adj_matrix.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
 
-two_hamiltons: two_hamiltons.cpp
-	g++ -O3 -o ./bin/two_hamiltons two_hamiltons.cpp
+four_poles_reducer: four_poles_reducer.cpp
+	g++ -O3 -o ./bin/four_poles_reducer four_poles_reducer.cpp
+
+five_poles_reducer: five_poles_reducer.cpp
+	g++ -O3 -o ./bin/five_poles_reducer five_poles_reducer.cpp
+
+five_poles_reducer_deb: five_poles_reducer.cpp
+	g++ -O3 -DDEBUG -o ./bin/$@ five_poles_reducer.cpp
 
 planar_code_converter: planar_code_converter.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
