@@ -44,44 +44,6 @@ std::ostream& operator<<(std::ostream& os, const std::map<K, V>& m)
     return os;
 }
 
-/*
-@param curr current vertex that is being processed
-@param end final vertex. needs to be set appropriatelly for multiple hamiltons paths crossing this gadget
-@param n total number of vertices in this gadget (ends of half edges are represented as vertices)
-@param need_to_cover edges, which needs to be covered by hamiltonians paths. It is used when this algorithm
-is used to check for multiple hamiltonians paths. For 6+ poles you may need to add some edges so that this can work.
-Key - v1:v2
-@param not_covered number of edges which need to covered by hamiltonian paths but are not yet covered. Hamiltonian path
-needs to cover some edges in case of mutliple paths in one gadget
-@param forbiden edges which can not be used
-@param mask mask of visited vertices. Used to indicate unavailable vertices for paths, which leave some of the
-half edges not covered
-@param adj_list adjacency list
-
-@return true if there exists hamilton path starting at curr ending at end, not visiting masked vertices and covering all edges from need_to_cover.
-*/
-bool find_hamilton(int curr, int end, int n, unordered_set<string> &need_to_cover, int not_covered_count, unordered_set<string> &forbiden, long long int mask, vector<vector<int>> &adj_list){
-    mask = mask | (1 << curr);
-    if (curr == end){
-        return mask == ((1 << n) - 1) && (not_covered_count == 0);
-    }
-
-    for (auto vert: adj_list[curr]){
-        int is_satisfied = 0;
-        string key = to_string(curr) + ":" + to_string(vert);
-        if (need_to_cover.contains(key)){
-            is_satisfied = 1;
-        }
-        if (!(mask & (1 << vert)) && !forbiden.contains(key)){
-            if (find_hamilton(vert, end, n, need_to_cover, not_covered_count - is_satisfied, forbiden, mask, adj_list)){
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 vector<string> solve_square(vector<int> square, vector<vector<int>> &adj_list){
     int n = adj_list.size();
     vector<string> ans;
@@ -89,7 +51,7 @@ vector<string> solve_square(vector<int> square, vector<vector<int>> &adj_list){
     int second = square[1];
     int third = square[2];
     int fourth = square[3];
-
+    
     unordered_set<string> need_to_cover;
     unordered_set<string> forbiden;
     for (int i = 0; i < 4; i++){
@@ -97,6 +59,32 @@ vector<string> solve_square(vector<int> square, vector<vector<int>> &adj_list){
             forbiden.insert(to_string(square[i]) + ":" + to_string(square[j]));
         }
     }
+    
+    unordered_set<int> fc;
+    long long int mask = 0;
+    for (auto vert: square){
+        mask |= (1 << vert);
+        fc.insert(vert);
+    }
+
+    int start, end;
+    for (auto vert: adj_list[square[0]]){
+        if (!fc.contains(vert)){
+            start = vert;
+            break;
+        }
+    }
+
+    for (auto vert: adj_list[start]){
+        if (!fc.contains(vert)){
+            end = vert;
+            break;
+        }
+    }
+    if (find_hamilton(start, end, n, need_to_cover, 0, forbiden, mask, adj_list)){
+        ans.push_back("[\":\"]");
+    }
+
     if (find_hamilton(first, second, n, need_to_cover, 0, forbiden, (1<<third) | (1<<fourth), adj_list)){
         ans.push_back("[\"0:1\"]");
     }

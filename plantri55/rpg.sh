@@ -1,8 +1,8 @@
 #!/bin/bash
-
+#reducable poles (pairs) generator - rpg
 echo "Starting poles generator"
 
-poles="4 5"
+poles="5"
 sizes="5 6 7 8 9 10 11 12 13 14 15 16 17"
 
 if [ ! -d "./bin" ]; then
@@ -23,7 +23,7 @@ for ps in $poles; do
 
     for size in $sizes; do
         ./bin/possible_${ps}_poles -dac4 $size ./reducable_${ps}_poles/${size}.txt
-        ./bin/${ps}_poles_reducer ./reducable_${ps}_poles/${size}.txt > ./reduced_${ps}_poles/${size}.txt
+        time ./bin/${ps}_poles_reducer ./reducable_${ps}_poles/${size}.txt > ./reduced_${ps}_poles/${size}.txt
     done
 done
     

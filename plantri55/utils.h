@@ -2,8 +2,25 @@
 #include <unordered_map>
 #include <unordered_set>
 
-template <typename V>
-std::ostream& operator<<(std::ostream& os, const std::unordered_set<V>& m)
+template <typename T1, typename T2>
+std::ostream& operator<<(std::ostream& os, const std::pair<T1, T2>& p){
+    os << "{" << p.first<< ", " << p.second << "}";
+    return os; 
+}
+
+template <typename T>
+std::ostream& operator<<(std::ostream& os, const std::vector<T>& v){
+    os << "[";
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        if (i != 0) os << ", ";
+        os << v[i];
+    }
+    os << "]";
+    return os;
+}
+
+template <typename T>
+std::ostream& operator<<(std::ostream& os, const std::unordered_set<T>& m)
 {
     os << "{";
     bool first = true;
@@ -16,12 +33,66 @@ std::ostream& operator<<(std::ostream& os, const std::unordered_set<V>& m)
     return os;
 }
 
+template <typename T>
+void dbg(T d){
+    #ifdef DEBUG
+    cout << d << "\n";
+    #endif
+}
+
+template <typename T>
+void dbg(T d, string name){
+    #ifdef DEBUG
+    cout << d << " " << name << "\n";
+    #endif
+}
+
 string to_key(int v1, int v2){
     return to_string(v1) + ":" + to_string(v2);
 }
 
 string to_key(std::vector<int> edge){
     return to_string(edge[0]) + ":" + to_string(edge[1]);    
+}
+
+/*
+@param curr current vertex that is being processed
+@param end final vertex. needs to be set appropriatelly for multiple hamiltons paths crossing this gadget
+@param n total number of vertices in this gadget (ends of half edges are represented as vertices)
+@param need_to_cover edges, which needs to be covered by hamiltonians paths. It is used when this algorithm
+is used to check for multiple hamiltonians paths. For 6+ poles you may need to add some edges so that this can work.
+Key - v1:v2
+@param not_covered number of edges which need to covered by hamiltonian paths but are not yet covered. Hamiltonian path
+needs to cover some edges in case of mutliple paths in one gadget
+@param forbiden edges which can not be used
+@param mask mask of visited vertices. Used to indicate unavailable vertices for paths, which leave some of the
+half edges not covered
+@param adj_list adjacency list
+@param minimum_length lenght of the smallest allowed cycle. Is here to not allow cycles of length 1.
+
+@return true if there exists hamilton path starting at curr, ending at end, not visiting masked vertices, covering all edges from need_to_cover
+ and not using any of the forbiden edges.
+*/
+bool find_hamilton(int curr, int end, int n, unordered_set<string> &need_to_cover, int not_covered_count, unordered_set<string> &forbiden, long long int mask, vector<vector<int>> &adj_list, int minimum_length = 2){
+    mask = mask | (1 << curr);
+    if (curr == end){
+        return mask == ((1 << n) - 1) && (not_covered_count == 0) && (minimum_length <= 0);
+    }
+
+    for (auto vert: adj_list[curr]){
+        int is_satisfied = 0;
+        string key = to_key(curr, vert);
+        if (need_to_cover.contains(key)){
+            is_satisfied = 1;
+        }
+        if (!(mask & (1 << vert)) && !forbiden.contains(key)){
+            if (find_hamilton(vert, end, n, need_to_cover, not_covered_count - is_satisfied, forbiden, mask, adj_list, minimum_length - 1)){
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
 std::pair<std::vector<int>, string> calc_canon_code(std::vector<int> face, int n, int m, std::vector<std::vector<int>> &neigh){
@@ -254,28 +325,11 @@ class AdjList{
         return res;
     }
 
-    bool contains_b(){
-        for (int i = 0; i < n; i++){
-            for (int j = 0; j < list[i].size(); j++){
-                int f1_size = face(i, list[i][j], -1).size();
-                int f2_size = face(i, list[i][j], 1).size();
-                if (f1_size == 5 && f2_size == 5){
-                    int f3_size = face(i, list[i][(j + 1) % list[i].size()], -1).size();
-                    if (f3_size == 4){
-                        int inv_ind = inv(i, j);
-                        int f4_size = face(list[i][j], list[list[i][j]][(inv_ind + 1) % list[j].size()], -1).size();
-                        if (f4_size == 4){
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-
-        return false;
-    }
-
     bool contains_b(std::vector<int> forbidden_face){
+        #ifdef NOSKIPB
+        return false;
+        #endif
+
         std::unordered_set<int> forb;
         for (auto v: forbidden_face){
             forb.insert(v);

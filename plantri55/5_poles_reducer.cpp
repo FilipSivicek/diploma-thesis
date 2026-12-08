@@ -7,23 +7,6 @@ using namespace std;
 
 #include "utils.h"
 
-template <typename T1, typename T2>
-std::ostream& operator<<(std::ostream& os, const std::pair<T1, T2>& p){
-    os << "{" << p.first<< ", " << p.second << "}";
-    return os; 
-}
-
-template <typename T>
-std::ostream& operator<<(std::ostream& os, const std::vector<T>& v){
-    os << "[";
-    for (std::size_t i = 0; i < v.size(); ++i) {
-        if (i != 0) os << ", ";
-        os << v[i];
-    }
-    os << "]";
-    return os;
-}
-
 string vec_to_str(vector<int> v){
     string res = "";
     res.append("(");
@@ -50,44 +33,6 @@ std::ostream& operator<<(std::ostream& os, const std::map<K, V>& m)
     return os;
 }
 
-/*
-@param curr current vertex that is being processed
-@param end final vertex. needs to be set appropriatelly for multiple hamiltons paths crossing this gadget
-@param n total number of vertices in this gadget (ends of half edges are represented as vertices)
-@param need_to_cover edges, which needs to be covered by hamiltonians paths. It is used when this algorithm
-is used to check for multiple hamiltonians paths. For 6+ poles you may need to add some edges so that this can work.
-Key - v1:v2
-@param not_covered number of edges which need to covered by hamiltonian paths but are not yet covered. Hamiltonian path
-needs to cover some edges in case of mutliple paths in one gadget
-@param forbiden edges which can not be used
-@param mask mask of visited vertices. Used to indicate unavailable vertices for paths, which leave some of the
-half edges not covered
-@param adj_list adjacency list
-
-@return true if there exists hamilton path starting at curr ending at end, not visiting masked vertices and covering all edges from need_to_cover.
-*/
-bool find_hamilton(int curr, int end, int n, unordered_set<string> &need_to_cover, int not_covered_count, unordered_set<string> &forbiden, long long int mask, vector<vector<int>> &adj_list){
-    mask = mask | (1 << curr);
-    if (curr == end){
-        return mask == ((1 << n) - 1) && (not_covered_count == 0);
-    }
-
-    for (auto vert: adj_list[curr]){
-        int is_satisfied = 0;
-        string key = to_string(curr) + ":" + to_string(vert);
-        if (need_to_cover.contains(key)){
-            is_satisfied = 1;
-        }
-        if (!(mask & (1 << vert)) && !forbiden.contains(key)){
-            if (find_hamilton(vert, end, n, need_to_cover, not_covered_count - is_satisfied, forbiden, mask, adj_list)){
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 vector<vector<vector<pair<int, int>>>> five_poles_pairs;
 
 // start - inclusive, end - exclusive
@@ -99,23 +44,20 @@ vector<vector<vector<pair<int, int>>>> generate_pairs(int start, int end){
     ans[0] = {{}};
     for (int i = start; i < end - 1; i++){
         for (int j = i + 1; j < end; j++){
-            auto helper = generate_pairs(j + 1, end);
-            for (int k = 1; k <= helper.size(); k++){
-                for (auto sets: helper[k - 1]){
-                vector<pair<int, int>> ins = {{i, j}};
-                    ins.insert(ins.end(), sets.begin(), sets.end());
-                    ans[k].push_back(ins);
+            auto higher = generate_pairs(j + 1, end);
+            auto lower = generate_pairs(i + 1, j);
+            for (int size_lower = 0; size_lower < lower.size(); size_lower++){
+                for (int size_higher = 0; size_higher < higher.size(); size_higher++){
+                    for (auto set_lower: lower[size_lower]){
+                        for (auto set_higher: higher[size_higher]){
+                            vector<pair<int, int>> app = {{i, j}};
+                            app.insert(app.end(), set_lower.begin(), set_lower.end());
+                            app.insert(app.end(), set_higher.begin(), set_higher.end());
+                            ans[size_lower + size_higher + 1].push_back(app);
+                        }
+                    }
                 }
             }
-        }
-    }
-
-    auto helper = generate_pairs(start + 1, end - 1);
-    for (int k = 2; k <= helper.size(); k++){
-        for (auto sets: helper[k - 1]){
-            vector<pair<int, int>> ins = {{start, end - 1}};
-            ins.insert(ins.end(), sets.begin(), sets.end());
-            ans[k].push_back(ins);
         }
     }
 
@@ -126,6 +68,34 @@ vector<string> solve_pentagon(vector<int> pentagon, vector<vector<int>> &adj_lis
     int n = adj_list.size();
     vector<string> ans;
     int total_crosings = five_poles_pairs.size();
+    unordered_set<int> fc;
+    long long int mask = 0;
+    for (auto vert: pentagon){
+        mask |= (1 << vert);
+        fc.insert(vert);
+    }
+
+    int start, end;
+    for (auto vert: adj_list[pentagon[0]]){
+        if (!fc.contains(vert)){
+            start = vert;
+            break;
+        }
+    }
+
+    for (auto vert: adj_list[start]){
+        if (!fc.contains(vert)){
+            end = vert;
+            break;
+        }
+    }
+
+    unordered_set<string> dummy_set;
+    if (find_hamilton(start, end, n, dummy_set, 0, dummy_set, mask, adj_list)){
+        ans.push_back("[\":\"]");
+    }
+
+
     for (int i = 1; i < total_crosings; i++){
         for (auto pairs: five_poles_pairs[i]){
             int total_pairs = pairs.size();
@@ -156,9 +126,7 @@ vector<string> solve_pentagon(vector<int> pentagon, vector<vector<int>> &adj_lis
             if (find_hamilton(pentagon[pairs[0].first], 
                 pentagon[pairs[total_pairs - 1].second], n, need_to_cover, total_pairs - 1,
                 forbiden, mask, adj_list)){
-                #ifdef DEBUG
-                cout << pairs << " sucessfull pairs\n";
-                #endif
+                dbg(pairs, "sucessfull pairs");
                 ans.push_back(vec_to_str(pairs));
             }
 
@@ -183,6 +151,8 @@ vector<string> solve_pentagon(vector<int> pentagon, vector<vector<int>> &adj_lis
 }
 
 int main(int argc, char *argv[]){
+    five_poles_pairs = generate_pairs(0, 5);
+    dbg(five_poles_pairs);
     ifstream f(argv[1]);
 
     map<string, vector<string>> sols;
@@ -193,13 +163,6 @@ int main(int argc, char *argv[]){
     string line;
     vector<int> cn;
     string canon_code;
-    /*int end;
-    cin >> end;
-    cout << generate_pairs(0, end) << "\n";*/
-    five_poles_pairs = generate_pairs(0, 5);
-    #ifdef DEBUG
-    cout << five_poles_pairs << "\n";
-    #endif
     while(getline(f, line)){
         int num;
         string str;
@@ -247,10 +210,8 @@ int main(int argc, char *argv[]){
                 }
             }
         }
-        #ifdef DEBUG
-        cout << total_bad_places << " total_bad_places\n";
-        #endif
-
+        dbg(total_bad_places, " total_bad_places\n");
+        
         for (auto pent: pentagons){
             int not_covered_bad_places_count = total_bad_places;
             unordered_set<string> not_covered_bad_places = bad_places;

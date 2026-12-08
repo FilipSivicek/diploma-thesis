@@ -200,6 +200,9 @@ to_adj_matrix: to_adj_matrix.cpp
 4_poles_reducer: 4_poles_reducer.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
 
+4_poles_reducer_noskip: 4_poles_reducer.cpp
+	g++ -O3 -DNOSKIPB -o ./bin/$@ 4_poles_reducer.cpp
+
 5_poles_reducer: 5_poles_reducer.cpp
 	g++ -O3 -o ./bin/$@ $@.cpp
 
